@@ -1,0 +1,6 @@
+# Секреты и локальные артефакты
+infra/xray/config.json
+infra/certs/
+.env
+*.pem
+!**/README.md

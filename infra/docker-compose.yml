@@ -1,0 +1,37 @@
+# Пример стека: скопировать на сервер, подставить домены/пути, не коммитить .env с секретами.
+# См. docs/SERVER.md
+
+services:
+  fallback:
+    image: nginx:alpine
+    volumes:
+      - ./fallback/html:/usr/share/nginx/html:ro
+      - ./fallback/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # Положите fullchain.pem и privkey.pem (Let's Encrypt) в ./certs/
+      - ./certs:/etc/nginx/certs:ro
+    networks: [internal]
+
+  xray:
+    image: teddysun/xray:latest
+    volumes:
+      - ./xray/config.json:/etc/xray/config.json:ro
+    networks: [internal]
+    restart: unless-stopped
+
+  nginx_stream:
+    image: nginx:alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx/stream.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/graylist.conf:/etc/nginx/graylist.conf:ro
+      - stream-logs:/var/log/nginx
+    networks: [internal]
+    depends_on: [fallback, xray]
+    restart: unless-stopped
+
+networks:
+  internal: {}
+
+volumes:
+  stream-logs: {}
